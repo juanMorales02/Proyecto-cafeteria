@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitor Cafetería – SENA</title>
+
+  <!-- Librerías externas -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<div id="app">
+
+
+  <!-- ============================================================
+       HEADER
+       ============================================================ -->
+
+  <header>
+    <div class="logo-wrap">
+      <img src="SENA-LOGO.png" alt="SENA" width="38" height="38" style="object-fit:contain; ">
+      <div class="logo-text">
+        <div class="title">Monitor Cafetería</div>
+        <div class="sub" id="hSub">Dashboard de Calidad SENA</div>
+      </div>
+    </div>
+
+    <div class="h-actions">
+      <span class="h-date" id="hDate"></span>
+
+      <button class="btn-new" onclick="go('reportar')">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5"  y1="12" x2="19" y2="12"/>
+        </svg>
+        <span>Nuevo Reporte</span>
+      </button>
+
+      <button class="btn-notif">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+
+  <!-- ============================================================
+       CONTENIDO PRINCIPAL
+       ============================================================ -->
+
+  <main id="main">
+
+
+    <!-- ── VISTA: REPORTAR ─────────────────────────────────── -->
+
+    <div id="v-reportar" class="view active">
+      <div class="rpt-page">
+
+        <!-- Cabecera del formulario -->
+        <div class="rpt-logo-row">
+          <div class="rpt-logo">
+            <img src="SENA-LOGO.png" alt="SENA" width="42" height="42" style="object-fit:contain;">
+            <div>
+              <div class="rpt-name">Monitor Cafetería</div>
+              <div class="rpt-sub">Centro Agroturístico – SENA</div>
+            </div>
+          </div>
+          <div class="rpt-date-txt" id="rptDate"></div>
+        </div>
+
+        <h1 class="rpt-title">Reportar Servicio</h1>
+        <p  class="rpt-desc">Comparte tu experiencia para mejorar nuestra oferta alimentaria.</p>
+
+        <!-- Formulario en 2 columnas -->
+        <div class="rpt-body">
+
+          <!-- Columna izquierda: datos generales -->
+          <div>
+            <div class="rpt-section-label">Información General</div>
+
+            <div class="field">
+              <label>Fecha de reporte</label>
+              <input type="date" id="f-fecha" readonly>
+            </div>
+
+            <div class="field">
+              <label>Producto evaluado</label>
+              <input type="text" id="f-prod" placeholder="Ej. Almuerzo del día, Empanada...">
+            </div>
+
+            <div class="field">
+              <label>Precio pagado (COP)</label>
+              <input type="number" id="f-precio" placeholder="Ej. 8000" min="0">
+            </div>
+
+            <div class="field">
+              <label>Comentarios adicionales <span style="font-weight: 400; color: var(--text3)">(opcional)</span></label>
+              <textarea id="f-com" placeholder="Cuéntanos más sobre tu experiencia..."></textarea>
+            </div>
+          </div>
+
+          <!-- Columna derecha: sliders de calificación -->
+          <div>
+            <div class="rpt-section-label">Calificación del Servicio</div>
+            <div id="sliders"></div>
+          </div>
+
+        </div>
+
+        <!-- Botón enviar -->
+        <div style="display: flex; justify-content: center; max-width: 520px; margin: 0 auto">
+          <button class="btn-submit" onclick="submitReport()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+            Enviar reporte
+          </button>
+        </div>
+
+        <p class="credit">
+          Este reporte es anónimo y contribuye al proyecto de investigación:<br>
+          <strong>Análisis de la Relación Calidad-Precio y el Impacto Nutricional de la Oferta
+          Alimentaria en la Cafetería del Centro Agroturístico, SENA 2026.</strong>
+        </p>
+
+      </div>
+    </div>
+
+
+    <!-- ── VISTA: DASHBOARD ────────────────────────────────── -->
+
+    <div id="v-dashboard" class="view">
+      <div class="dash-page">
+
+        <!-- KPIs -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Reportes</div>
+            <div class="kpi-val" id="d-tot">0</div>
+            <div class="kpi-sub" style="margin-top: 5px">
+              <span class="pill pill-g" id="d-trnd">+0%</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">Promedio Global</div>
+            <div class="kpi-val" id="d-avg">–</div>
+            <div class="kpi-star" id="d-stars">★</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">Top Dimensión</div>
+            <div class="kpi-val-sm" id="d-top">–</div>
+            <div class="kpi-sub" id="d-tops" style="margin-top: 8px"></div>
+          </div>
+
+          <div class="kpi-card is-crit">
+            <div class="kpi-label">Crítico</div>
+            <div class="kpi-val-sm" id="d-crit">–</div>
+            <div class="kpi-sub" id="d-crits" style="margin-top: 8px"></div>
+          </div>
+        </div>
+
+        <!-- Dimensiones + Línea de evolución -->
+        <div class="dash-mid">
+          <div class="card">
+            <div class="dims-header">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <line x1="3" y1="9"  x2="21" y2="9"/>
+                <line x1="9" y1="21" x2="9"  y2="9"/>
+              </svg>
+              Dimensiones de Calidad
+            </div>
+            <div id="d-bars"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span class="card-title-icon"></span>
+              Evolución Relación Calidad-Precio
+            </div>
+            <div class="chart-area"><canvas id="cLine"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Radar + Barras de precios -->
+        <div class="dash-bot">
+          <div class="card">
+            <div class="card-title">
+              <span class="card-title-icon"></span>
+              Perfil de la Cafetería
+            </div>
+            <div class="chart-area"><canvas id="cRadar"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span class="card-title-icon"></span>
+              Distribución de Precios
+            </div>
+            <div class="chart-area"><canvas id="cBar"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Estado vacío -->
+        <div id="d-empty" class="empty-wrap" style="display: none">
+          <div class="empty-ico">
+            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <line x1="3" y1="9"  x2="21" y2="9"/>
+              <line x1="9" y1="21" x2="9"  y2="9"/>
+            </svg>
+          </div>
+          <h3>Aún no hay reportes</h3>
+          <p>Ve a la pestaña Reportar para agregar el primer registro.</p>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ── VISTA: REGISTROS ────────────────────────────────── -->
+
+    <div id="v-registros" class="view">
+      <div class="reg-page">
+
+        <!-- Barra de herramientas -->
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 12px">
+
+          <div class="search-wrap" style="flex: 1; max-width: 420px">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input class="search-inp" id="r-search"
+              placeholder="Filtrar por producto o comentarios"
+              oninput="filterR()">
+          </div>
+
+          <div class="export-group">
+            <button class="btn-export" onclick="exportXLSX()">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Exportar Excel
+            </button>
+
+            <button class="btn-export btn-pdf" onclick="exportPDF()">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+              Ver PDF
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Tabla de registros -->
+        <div class="tbl-card">
+          <div class="tbl-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th onclick="srt('fecha')">Fecha</th>
+                  <th onclick="srt('producto')">Producto</th>
+                  <th>Precio</th>
+                  <th onclick="srt('cal')">Cal.</th>
+                  <th>Temp.</th>
+                  <th>Serv.</th>
+                  <th>Lim.</th>
+                  <th>Pres.</th>
+                  <th>Comentarios</th>
+                  <th style="color: var(--red); cursor: default">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="r-body"></tbody>
+            </table>
+          </div>
+
+          <!-- Paginación -->
+          <div class="pag-row">
+            <div class="pag-info"  id="p-info">Sin registros</div>
+            <div class="pag-btns" id="p-btns"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+  </main>
+
+
+  <!-- ============================================================
+       NAV INFERIOR
+       ============================================================ -->
+
+  <nav>
+    <button class="tab active" id="tab-reportar" onclick="go('reportar')">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+      </svg>
+      Reportar
+    </button>
+
+    <button class="tab" id="tab-dashboard" onclick="go('dashboard')">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3"  y="3"  width="7" height="7"/>
+        <rect x="14" y="3"  width="7" height="7"/>
+        <rect x="14" y="14" width="7" height="7"/>
+        <rect x="3"  y="14" width="7" height="7"/>
+      </svg>
+      Dashboard
+    </button>
+
+    <button class="tab" id="tab-registros" onclick="go('registros')">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="8"  y1="6"  x2="21" y2="6"/>
+        <line x1="8"  y1="12" x2="21" y2="12"/>
+        <line x1="8"  y1="18" x2="21" y2="18"/>
+        <line x1="3"  y1="6"  x2="3.01" y2="6"/>
+        <line x1="3"  y1="12" x2="3.01" y2="12"/>
+        <line x1="3"  y1="18" x2="3.01" y2="18"/>
+      </svg>
+      Registros
+    </button>
+  </nav>
+
+
+  <!-- ============================================================
+       MODAL DE ÉXITO
+       ============================================================ -->
+
+  <div class="modal-overlay" id="successModal" onclick="closeModal(event)">
+    <div class="modal-box">
+      <div class="modal-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <div class="modal-title">¡Reporte enviado!</div>
+      <div class="modal-msg">Tu evaluación fue guardada correctamente.<br>Gracias por contribuir a mejorar la cafetería.</div>
+      <button class="modal-btn" onclick="closeModal()">Aceptar</button>
+    </div>
+  </div>
+
+
+  <!-- Toast de notificaciones -->
+  <div id="toast"></div>
+
+
+</div>
+
+<!-- Lógica -->
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+<script src="js.js"></script>
+
+</body>
+</html>
